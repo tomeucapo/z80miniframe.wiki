@@ -5,6 +5,7 @@ Test programs live in [`source/tests/`](https://github.com/tomeucapo/z80minifram
 ## Built-in firmware tests
 
 - **Keyboard test** — monitor command `T`: echoes every key pressed; exit with `ESC` (RUN-STOP) or `Ctrl+C`
+- **Joystick test** — hardware test menu (`T`) option `J`: on each key press shows the raw `$E0` port byte, the direction name and the fire state; `ESC`/`Q` returns to the hardware menu
 - **Startup checks** — power-on runs the PPI LED blink, the PSG welcome sound (`CHIMPSOUND`), the VDP/PIT initialization and shows the monitor banner
 
 ## Loading standalone HEX programs

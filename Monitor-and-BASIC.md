@@ -111,7 +111,7 @@ Example:
 
 `SOUND freq,duration` starts a tone on AY-3-8910 channel A **without blocking**: the PSG generates the tone in hardware while BASIC keeps running, and the PIT interrupt counts the duration down in 20 ms ticks (`SND_LEFT`) and silences the PSG when it expires. To play a melody you space the notes yourself (a wait loop on `TICKS(0)`, `GETKEY`, …); a new `SOUND` replaces the tone that is still playing.
 
-- `freq` is in Hz. The AY period is `250000/freq` (4 MHz PSG clock, `f = CLK/(16·period)`), clamped to 1–4095, so the lowest tone is about 61 Hz and very high frequencies clamp to a period of 1
+- `freq` is in Hz. The AY period is `125000/freq` (2 MHz PSG clock, `f = CLK/(16·period)`), clamped to 1–4095, so the lowest tone is about 31 Hz and very high frequencies clamp to a period of 1
 - `duration` is in seconds and fractions are allowed (`SOUND 440,0.5`), rounded to the nearest 20 ms tick; a non-zero duration lasts at least one tick
 - `duration=0` turns **all** sound off immediately (every channel volume to 0, mixer tones/noise off, keyboard I/O directions preserved) and ignores `freq`, so `SOUND 440,0` or `SOUND 0,0` cuts a tone that is still playing
 - Negative values, `freq=0` with a non-zero duration, and durations over about 655 seconds raise `?FC`

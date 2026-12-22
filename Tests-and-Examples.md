@@ -29,7 +29,7 @@ Records are checksum-validated and only written to free RAM — see [[Monitor an
 | --- | --- |
 | `graphtest.bas` | Collection of early VDP experiments: direct register/VRAM writes, screen fills, borders with `LOCATE`, and keyboard-matrix polling with `INP`/`OUT` |
 | `graphtest2.bas` | Sprite animation experiment: builds a small sprite and bounces 32 sprites using direct VDP sprite-attribute writes |
-| `soundtest.bas` | PSG sweep experiment: walks AY-3-8910 registers/volume with direct `OUT` statements |
+| `soundtest.bas` | Tests the BASIC `SOUND` statement ([[Monitor and BASIC]]): frequency sweep, non-blocking playback, stopping a long tone with duration 0, and a short melody spaced with `TICKS(0)` waits |
 
 > **Board-variant warning:** these BASIC programs write directly to I/O ports with addresses hardcoded from earlier board revisions (for example the VDP data/register ports at `$2E/$2F` in `graphtest.bas`/`graphtest2.bas`, which match the current **Z80FRAME** map). On a `Z80AIO` board the VDP is at `$4E/$4F` and the PSG at `$60/$61`, so adjust the port numbers before expecting output. They are hardware experiments from the project’s early days, not maintained demos — the supported graphics path is `SCREEN`/`COLOR`/`LINE`/`CIRCLE`/`PSET` (see [[Monitor and BASIC]]).
 

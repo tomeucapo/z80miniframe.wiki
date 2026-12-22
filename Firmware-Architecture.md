@@ -47,7 +47,7 @@ Interrupt mode 2 vector table at `$0170` (`I = 1`):
 | `$78` | External 1 — unhandled |
 | `$7A` | VDP — unhandled |
 | `$7C` | UART — fills the serial ring buffer |
-| `$7E` | PIT on `Z80AIO` (cursor/LED blink every 25 ticks ≈ 0.5 s); spurious handler otherwise |
+| `$7E` | PIT on `Z80AIO` (free-running 20 ms tick counter for `TICKS(0)`/`GETKEY(n)`, cursor/LED blink every 25 ticks ≈ 0.5 s, and the BASIC `SOUND` tone countdown); spurious handler otherwise |
 
 **Fail-safe:** vectors without a device handler record the vector byte in `IRQFAULT_VECTOR` and halt in a loop, so an unexpected interrupt cannot return into application code with the level-triggered source still asserted.
 
@@ -69,6 +69,8 @@ User code (including BASIC) calls firmware services with `RST $20` and the servi
 | 19 | `VDCIRCLE` | `VDP_CIRCLE` |
 | 30 | `KBWAITKEY` | `KB_READKEY` (result returned in `B`) |
 | 31 | `F32DIRSVC` | `F32DIR` |
+| 32 | `JOYREAD` | `JOY_GETDIR`/`JOY_TRIGGER` (direction in `B`, fire in `A`) |
+| 33 | `PSGSND` | `PSG_TONE` (BASIC `SOUND`: `DE` = AY period, `HL` = duration in PIT ticks, 0 = sound off) |
 
 The dispatcher preserves the caller's `AF`/`HL` around the call (the number itself is passed through the alternate `AF`). Register conventions for each service follow the underlying routines; as used by BASIC:
 
@@ -78,6 +80,7 @@ The dispatcher preserves the caller's `AF`/`HL` around the call (the number itse
 - `CIRCLE`: `A` = x, `E` = y, `D` = radius, `C` = colour, `B = 19`
 - `PSET`: `A` = x, `E` = y, `C` = colour, `B = 17`
 - `FILES` / monitor `L`: `B = 31`
+- `SOUND`: `DE` = AY channel A period (1–4095), `HL` = duration in 20 ms PIT ticks (0 = `PSG_OFF`, silence all channels), `B = 33`. The PIT IRQ counts `SND_LEFT` down and calls `PSG_OFF` on expiry, so the tone is non-blocking
 
 ## Memory layout
 

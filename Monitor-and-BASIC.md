@@ -91,6 +91,7 @@ BASIC is a 32K BASIC derived from the NASCOM ROM BASIC 4.7 (Microsoft, 1978) as 
 | `DOKE` | `DOKE addr,value` | Stores a 16-bit word (`DEEK(addr)` reads one) |
 | `HEX$` / `BIN$` | `HEX$(n)`, `BIN$(n)` | Hex/binary string conversion; `&Hxxxx` and `&Bxxxx` literals are also accepted |
 | `GETKEY` | `GETKEY` | Waits for a keyboard key through the `RST $20` service and returns its code |
+| `SOUND` | `SOUND freq,duration` | PSG tone on channel A, non-blocking; duration in seconds (fractions allowed), rounded to 20 ms PIT ticks; `duration=0` turns all sound off (see below) |
 | `FILES` | `FILES` | Initializes the CF card, mounts FAT32 and lists the root directory (8.3 names) |
 | `CSAVE` / `CLOAD` | `CSAVE "name"` / `CLOAD["name"]` | Cassette save/load (see below) |
 
@@ -105,6 +106,24 @@ Example:
 ```
 
 `LINE`, `CIRCLE` and `PSET` raise a graphics-mode error (`?GM`) outside mode 2.
+
+### Sound (`SOUND`)
+
+`SOUND freq,duration` starts a tone on AY-3-8910 channel A **without blocking**: the PSG generates the tone in hardware while BASIC keeps running, and the PIT interrupt counts the duration down in 20 ms ticks (`SND_LEFT`) and silences the PSG when it expires. To play a melody you space the notes yourself (a wait loop on `TICKS(0)`, `GETKEY`, …); a new `SOUND` replaces the tone that is still playing.
+
+- `freq` is in Hz. The AY period is `250000/freq` (4 MHz PSG clock, `f = CLK/(16·period)`), clamped to 1–4095, so the lowest tone is about 61 Hz and very high frequencies clamp to a period of 1
+- `duration` is in seconds and fractions are allowed (`SOUND 440,0.5`), rounded to the nearest 20 ms tick; a non-zero duration lasts at least one tick
+- `duration=0` turns **all** sound off immediately (every channel volume to 0, mixer tones/noise off, keyboard I/O directions preserved) and ignores `freq`, so `SOUND 440,0` or `SOUND 0,0` cuts a tone that is still playing
+- Negative values, `freq=0` with a non-zero duration, and durations over about 655 seconds raise `?FC`
+- On `Z80FRAME` there is no PIT tick, so a tone plays until stopped with `SOUND freq,0`
+
+```basic
+10 SOUND 880,3
+20 PRINT "SOUNDING FOR 3 S WHILE BASIC RUNS"
+30 SOUND 880,0
+```
+
+See `soundtest.bas` in [[Tests and Examples]] for a runnable test (frequency sweep, non-blocking playback, stopping with duration 0 and a short melody).
 
 ### Video modes
 
